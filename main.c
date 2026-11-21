@@ -28,8 +28,21 @@ void buzzer_off (void) {
 	*GPIOB_ODR &= ~(1U << 2);
 }
 
-void LED_toggle (void) {
-        *GPIOB_ODR ^= (1U << 1);
+void LED_on (void) {
+        *GPIOB_ODR |= (1U << 1);
+}
+
+void LED_off (void) {
+	*GPIOB_ODR &= ~(1U << 1);
+}
+
+uint32_t randomWait(void) {
+	volatile uint32_t seed = *TIM2_CNT;
+	seed = seed * 1664525U + 1013904223U;
+	// put in range [1000-5000]ms
+	seed = seed % 4001;
+	seed += 1000;
+	return seed;
 }
 
 void StartGame(void) {
@@ -58,6 +71,14 @@ void StartGame(void) {
         buzzer_off();
         delay_ms(20);
 
+	// generate a random wait (in ms)
+	uint32_t wait = randomWait();
+	// wait that much
+	delay_ms(wait);
+	// turn on the led
+	LED_on();
+	// record time NOW (in ticks)
+	uint32_t start = *TIM2_CNT;
 }
 
 int main(void) {
@@ -117,6 +138,6 @@ check_loop:
 	}
 	else {
 		UART_send(start_msg_s);
-		goto check_loop; 
+		goto check_loop;
 	}
 }
