@@ -1,4 +1,4 @@
-#include "timer_config.h"
+#include "timer.h"
 #include <stdint.h>
 
 // GOAL: configure TIM2 timer, write ms_delay function,
