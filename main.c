@@ -9,7 +9,7 @@ PA2: MCU's transmitter
 PA3: MCU's receiver
 PB0: Button
 PB1: LED
-7;6uB2: Buzzer
+PB2: Buzzer
 */
 
 void UART_send (const char *str) {
