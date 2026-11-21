@@ -9,17 +9,56 @@ PA2: MCU's transmitter
 PA3: MCU's receiver
 PB0: Button
 PB1: LED
-PB2: Buzzer
+7;6uB2: Buzzer
 */
 
-void buzzer_toggle (void) {
-	*GPIOB_ODR ^= (1U << 2);
+void UART_send (const char *str) {
+        const int len = strlen(str);
+        for (int i = 0; i < len; i++) {
+                 while (!(*USART_SR & (1U << 7))) {}
+                *USART_DR = str[i];
+        }
+}
+
+void buzzer_on (void) {
+        *GPIOB_ODR |= (1U << 2);
+}
+
+void buzzer_off (void) {
+	*GPIOB_ODR &= ~(1U << 2);
 }
 
 void LED_toggle (void) {
-	*GPIOB_ODR ^= (1U << 1);
+        *GPIOB_ODR ^= (1U << 1);
 }
 
+void StartGame(void) {
+
+	buzzer_on();
+	UART_send("3\r\n");
+	delay_ms(300);
+	buzzer_off();
+	delay_ms(600);
+
+        buzzer_on();
+	UART_send("2\r\n");
+        delay_ms(300);
+        buzzer_off();
+        delay_ms(600);
+
+        buzzer_on();
+	UART_send("1\r\n");
+        delay_ms(300);
+        buzzer_off();
+        delay_ms(600);
+
+	buzzer_on();
+        UART_send("Attention!\r\n");
+        delay_ms(800);
+        buzzer_off();
+        delay_ms(20);
+
+}
 
 int main(void) {
 
@@ -63,11 +102,21 @@ int main(void) {
 	*USART_CR1 |= (1U << 13);
 
 // -----------------------------------------------------
-
 	// START MESSAGE
-	const char start_msg[] = "Type S to start the game.\n";
-	const char start_msg_s[] = "Did you mean \"s\"?\n";
-	const int len_start_msg = strlen(start_msg);
-	const int len_s_msg = strlen(start_msg_s);
+	const char start_msg[] = "Type S to start the game.\r\n";
+	const char start_msg_s[] = "Did you mean \"s\"?\r\n";
+	char r;
 
+	UART_send(start_msg);
+
+check_loop:
+	while (!(*USART_SR & (1U << 5))) {}
+	r = *USART_DR;
+	if (r == 's' || r == 'S') {
+		StartGame();
+	}
+	else {
+		UART_send(start_msg_s);
+		goto check_loop; 
+	}
 }
