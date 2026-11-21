@@ -48,21 +48,27 @@ uint32_t randomWait(void) {
 void StartGame(void) {
 
 	buzzer_on();
+	LED_on();
 	UART_send("3\r\n");
 	delay_ms(300);
 	buzzer_off();
+	LED_off();
 	delay_ms(600);
 
         buzzer_on();
+	LED_on();
 	UART_send("2\r\n");
         delay_ms(300);
         buzzer_off();
+	LED_off();
         delay_ms(600);
 
         buzzer_on();
+	LED_on();
 	UART_send("1\r\n");
         delay_ms(300);
         buzzer_off();
+	LED_off();
         delay_ms(600);
 
 	buzzer_on();
@@ -79,6 +85,39 @@ void StartGame(void) {
 	LED_on();
 	// record time NOW (in ticks)
 	uint32_t start = *TIM2_CNT;
+	uint32_t end;
+
+read_button:
+	if (*GPIOB_IDR & 1U) {
+		end = *TIM2_CNT;
+		delay_ms(20);
+	}
+	if (*GPIOB_IDR & 1U) {
+		// record time WHEN PRESSED
+		LED_off();
+	}
+	else {
+		goto read_button;
+	}
+
+	// get the result by subtracing ticks
+	// but one ms = 10 ticks => calculate ms
+	// subtract debounce delay
+	uint32_t res_ms = (end - start) / 10U;
+	UART_send("You caught the LED in ");
+
+	// send the result in the right order of digits
+	while (res_ms > 0) {
+		int digit = res_ms % 10;
+		res_ms /= 10;
+
+		while (!(*USART_SR & (1U << 7))) {}
+		*USART_DR = digit + '0';
+	}
+
+	UART_send(" ms!!\r\n");
+	UART_send("Press RESET to continue\r\n");
+
 }
 
 int main(void) {
@@ -124,20 +163,18 @@ int main(void) {
 
 // -----------------------------------------------------
 	// START MESSAGE
-	const char start_msg[] = "Type S to start the game.\r\n";
-	const char start_msg_s[] = "Did you mean \"s\"?\r\n";
 	char r;
 
-	UART_send(start_msg);
+	UART_send("Type S to start the game.\r\n");
 
 check_loop:
-	while (!(*USART_SR & (1U << 5))) {}
-	r = *USART_DR;
-	if (r == 's' || r == 'S') {
-		StartGame();
-	}
-	else {
-		UART_send(start_msg_s);
-		goto check_loop;
-	}
+        while (!(*USART_SR & (1U << 5))) {}
+        r = *USART_DR;
+        if (r == 's' || r == 'S') {
+                StartGame();
+        }
+        else {
+                UART_send("Did you mean \"s\"?\r\n");
+                goto check_loop;
+        }
 }
