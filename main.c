@@ -1,7 +1,8 @@
-#include "clock.c"
-#include "timer.c"
+#include "clock.h"
+#include "timer.h"
 #include <stdint.h>
 #include <string.h>
+#include "registers.h"
 
 /* SETUP:
 PA2: MCU's transmitter
@@ -65,54 +66,8 @@ int main(void) {
 
 	// START MESSAGE
 	const char start_msg[] = "Type S to start the game.\n";
-	const char start_msg_s[] = "Did you mean \"s\"?\n"
-	int len_start_msg = strlen(start_msg);
-	int len_s_msg = strlen(start_msg_s);
-
-        // wait until data register is empty
-        while (!(*USART_SR & (1U << 7))) {}
-        // then, send message one:
-        for (int i = 0; i < len_start_msg; i++) {
-                *USART_DR = start_msg[i];
-        }
-        // wait for the data to be delivered
-        while (!(*USART_SR & (1U << 7))) {}
-        // wait for user input
-        while (!(*USART_SR & (1U << 5))) {}
-	// keep input
-	char input = *USART_DR;
-
-        // check input
-	while (!(input == 'S' || input == 's')) {
-		// show the second message
-		for (int i = 0; i < len_s_msg; i++) {
-			*USART_DR =  start_msg_s[i];
-		}
-	}
-
-//-------------------------------------------------------
-	// GAME START
-
-	const char att[] = "Attention!\n"
-	const int len_att = strlen(att);
-
-	// countdown with beeps
-	for (int i = 3; i >= 1; i--) {
-		while (!(*USART_SR & (1U << 7))) {}
-		*USART_DR = i;
-		buzzer_toggle();
-		delay_ms(1000);
-		buzzer_toggle();
-		delay_ms(100);
-
-	}
-	while (!(*USART_SR & (1U << 7))) {}
-	for (int i = 0; i < len_att; i++) {
-		*USART_DR = att[i];
-		buzzer_toggle();
-		delay_ms(1500);
-		buzzer_toggle();
-		delay_ms(20);
-	}
+	const char start_msg_s[] = "Did you mean \"s\"?\n";
+	const int len_start_msg = strlen(start_msg);
+	const int len_s_msg = strlen(start_msg_s);
 
 }

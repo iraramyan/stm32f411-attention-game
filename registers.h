@@ -12,6 +12,7 @@
 
 // TIM2 registers
 #define TIM2_PSC ((volatile unsigned int *)0x40000028)
+#define TIM2_ARR ((volatile unsigned int *)0x4000002C)
 #define TIM2_EGR ((volatile unsigned int *)0x40000014)
 #define TIM2_SR ((volatile unsigned int *)0x40000010)
 #define TIM2_CR1 ((volatile unsigned int *)0x40000000)
@@ -31,3 +32,5 @@
 #define GPIOB_PUPDR ((volatile unsigned int *)0x4002040C)
 #define GPIOB_ODR ((volatile unsigned int *)0x40020414)
 #define GPIOB_IDR ((volatile unsigned int *)0x40020410)
+
+#endif
