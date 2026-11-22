@@ -168,8 +168,8 @@ int main(void) {
 	// enable USART transmitter and receiver
 	*USART_CR1 |= (3U << 2);
 
-	// select baud rate for USART (5000)
-	*USART_BRR = 10000;
+	// select baud rate for USART (115200)
+	*USART_BRR = 434;
 
 	// enable USART
 	*USART_CR1 |= (1U << 13);
