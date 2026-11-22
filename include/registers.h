@@ -1,4 +1,5 @@
 #ifndef REGISTERS_H
+#define REGISTERS_H
 
 // RCC registers
 #define RCC_CR ((volatile unsigned int *)0x40023800)

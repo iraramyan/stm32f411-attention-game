@@ -84,6 +84,7 @@ void StartGame(void) {
 
 read_button:
 	if (*GPIOB_IDR & 1U) {
+		UART_send("Too early!\r\n");
 		delay_ms(20);
 	}
 	if (*GPIOB_IDR & 1U) {
@@ -97,7 +98,7 @@ read_button:
 
 	// get the result by subtracing ticks
 	// but one ms = 10 ticks => calculate ms
-	uint32_t res_ms = (end - start) / 10U + 20U;
+	uint32_t res_ms = (end - start) / 10U - 20U;
 	UART_send("You caught the LED in ");
 
 	// convert result to string
@@ -122,14 +123,15 @@ int main(void) {
 
 	UART_send("Type S to start the game.\r\n");
 
-check_loop:
-        while (!(*USART_SR & (1U << 5))) {}
-        r = *USART_DR;
-        if (r == 's' || r == 'S') {
-                StartGame();
-        }
-        else {
-                UART_send("Did you mean \"s\"?\r\n");
-                goto check_loop;
-        }
+	while (1) {
+        	while (!(*USART_SR & (1U << 5))) {}
+        	r = *USART_DR;
+		if (r == '\n' || r == '\r') {} // ignore
+        	else if (r == 's' || r == 'S') {
+                	StartGame();
+        	}
+        	else {
+                	UART_send("Did you mean \"s\"?\r\n");
+        	}
+	}
 }
