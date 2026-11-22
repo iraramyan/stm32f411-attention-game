@@ -1,5 +1,7 @@
 #include "clock.h"
 #include "timer.h"
+#include "uart.h"
+#include "gpio.h"
 #include <stdint.h>
 #include <string.h>
 #include "registers.h"
@@ -27,30 +29,6 @@ void num2str(uint32_t num, char *res) {
     for (int j = 0, k = i - 1; j < k; j++, k--) {
         char t = res[j]; res[j] = res[k]; res[k] = t;
     }
-}
-
-void UART_send (const char *str) {
-        const int len = strlen(str);
-        for (int i = 0; i < len; i++) {
-                 while (!(*USART_SR & (1U << 7))) {}
-                *USART_DR = str[i];
-        }
-}
-
-void buzzer_on (void) {
-        *GPIOB_ODR |= (1U << 2);
-}
-
-void buzzer_off (void) {
-	*GPIOB_ODR &= ~(1U << 2);
-}
-
-void LED_on (void) {
-        *GPIOB_ODR |= (1U << 1);
-}
-
-void LED_off (void) {
-	*GPIOB_ODR &= ~(1U << 1);
 }
 
 uint32_t randomWait(void) {
@@ -137,45 +115,9 @@ int main(void) {
 
 	clock_init();
 	timer_config();
+	GPIO_init();
+	UART_init();
 
-	// config USART2 and GPIO
-
-	// enable USART2 clock
-	*RCC_APB1ENR |= (1U << 17);
-	// enable GPIOA and GPIOB clocks
-	*RCC_AHB1ENR |= 3U;
-
-	// set A2 and A3 to Alternate Function mode
-	*GPIOA_MODER &= ~(15U << 4);
-	*GPIOA_MODER |= (10U << 4);
-
-	// select USART2 as alternate function
-	*GPIOA_AFRL &= ~(15U << 8);
-	*GPIOA_AFRL |= (7U << 8);
-        *GPIOA_AFRL &= ~(15U << 12);
-        *GPIOA_AFRL |= (7U << 12);
-
-	// set LED and Buzzer to Ouput mode
-	*GPIOB_MODER &= ~(15U << 2);
-	*GPIOB_MODER |= (5U << 2);
-
-	// set Button to Input mode
-	*GPIOB_MODER &= ~3U;
-	// enable PULL DOWN resistor for Button
-	*GPIOB_PUPDR &= ~3U;
-	*GPIOB_PUPDR |= 2U;
-
-	// enable USART transmitter and receiver
-	*USART_CR1 |= (3U << 2);
-
-	// select baud rate for USART (115200)
-	*USART_BRR = 434;
-
-	// enable USART
-	*USART_CR1 |= (1U << 13);
-
-// -----------------------------------------------------
-	// START MESSAGE
 	char r;
 
 	UART_send("Type S to start the game.\r\n");

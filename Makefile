@@ -4,11 +4,11 @@ OBJCOPY = arm-none-eabi-objcopy
 SIZE    = arm-none-eabi-size
 
 CPU     = -mcpu=cortex-m4 -mthumb
-CFLAGS  = $(CPU) -O0 -g -ffreestanding -Wall -MMD -MP
+CFLAGS  = $(CPU) -O0 -g -ffreestanding -Wall -MMD -MP -Iinclude
 ASFLAGS = $(CPU) -g
 LDFLAGS = $(CPU) -nostartfiles --specs=nano.specs --specs=nosys.specs -T linker.ld
 
-OBJS = startup.o main.o clock.o timer.o
+OBJS = startup.o main.o clock.o timer.o uart.o gpio.o
 
 all: $(TARGET).elf $(TARGET).bin
 	$(SIZE) $(TARGET).elf
