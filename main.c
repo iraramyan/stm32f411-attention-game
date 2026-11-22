@@ -12,6 +12,23 @@ PB1: LED
 PB2: Buzzer
 */
 
+void num2str(uint32_t num, char *res) {
+    int i = 0;
+    if (num == 0) {
+        res[i++] = '0';
+    } else {
+        while (num > 0) {
+            res[i++] = num % 10 + '0';
+            num /= 10;
+        }
+    }
+    res[i] = '\0';
+
+    for (int j = 0, k = i - 1; j < k; j++, k--) {
+        char t = res[j]; res[j] = res[k]; res[k] = t;
+    }
+}
+
 void UART_send (const char *str) {
         const int len = strlen(str);
         for (int i = 0; i < len; i++) {
@@ -89,11 +106,11 @@ void StartGame(void) {
 
 read_button:
 	if (*GPIOB_IDR & 1U) {
-		end = *TIM2_CNT;
 		delay_ms(20);
 	}
 	if (*GPIOB_IDR & 1U) {
 		// record time WHEN PRESSED
+		end = *TIM2_CNT;
 		LED_off();
 	}
 	else {
@@ -102,18 +119,14 @@ read_button:
 
 	// get the result by subtracing ticks
 	// but one ms = 10 ticks => calculate ms
-	// subtract debounce delay
-	uint32_t res_ms = (end - start) / 10U;
+	uint32_t res_ms = (end - start) / 10U + 20U;
 	UART_send("You caught the LED in ");
 
-	// send the result in the right order of digits
-	while (res_ms > 0) {
-		int digit = res_ms % 10;
-		res_ms /= 10;
-
-		while (!(*USART_SR & (1U << 7))) {}
-		*USART_DR = digit + '0';
-	}
+	// convert result to string
+	char res[11];
+	num2str(res_ms, res);
+	// send the result
+	UART_send(res);
 
 	UART_send(" ms!!\r\n");
 	UART_send("Press RESET to continue\r\n");
