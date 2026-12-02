@@ -1,4 +1,4 @@
-# STM32F411 Attention Game
+# Attention Game on STM32F411
  
 A reaction-time game for the STM32F411 (Black Pill) written in bare-metal C with no HAL and no vendor libraries.
  
@@ -32,7 +32,7 @@ You will also need an ST-Link V2 for flashing and a USB-UART adapter for the ser
  
 - `arm-none-eabi-gcc` toolchain (including `objcopy` and `size`)
 - `make`
-- `st-flash` from [stlink](https://github.com/stlink-org/stlink)
+- `st-flash`
 - A serial terminal, for example `picocom`, `minicom` or `screen`
 ## Build and flash
  
