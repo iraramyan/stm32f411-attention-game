@@ -4,7 +4,7 @@ A reaction-time game for the STM32F411 (Black Pill) written in bare-metal C with
  
 You start a round over a serial terminal, get a 3-2-1 countdown with beeps and flashes, and then wait for the LED to light up at a random moment. Press the button as fast as you can. The board reports your reaction time in milliseconds.
 
-![demo](./small.gif)
+![demo](./demo.gif)
  
 ## How the game works
  
